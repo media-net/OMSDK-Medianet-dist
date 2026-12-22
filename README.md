@@ -22,7 +22,22 @@ The pod **`OMSDK_Medianet` 1.5.5** is published on CocoaPods trunk and resolves 
 
 ```ruby
 pod 'OMSDK_Medianet', '1.5.5'
+
+# Xcode 27 rejects deployment targets below iOS 15. This pod declares
+# an older minimum, so raise it or the Pods project fails to build.
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.0
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      end
+    end
+  end
+end
 ```
+
+CocoaPods allows only one `post_install` block. If your Podfile already has
+one, move the loop above into it.
 
 Note: the trunk 1.5.5 spec downloads its artifact from the legacy
 `media-net/ios-packages` release (`omsdk-medianet-1.5.5`), which remains hosted
